@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TASKORA — Personal Productivity Workspace</title>
+    <meta
+      name="description"
+      content="An editorial personal productivity workspace featuring task management, smart Kanban board, interactive calendar, Pomodoro focus space, and productivity insights."
+    />
+    <meta property="og:title" content="TASKORA" />
+    <meta
+      property="og:description"
+      content="An editorial personal productivity workspace featuring task management, smart Kanban board, interactive calendar, Pomodoro focus space, and productivity insights."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Editorial Typography: Fraunces (Display), Plus Jakarta Sans (UI), JetBrains Mono (Numerals) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- External Stylesheet -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+
+<!-- TASKORA AUTHENTICATION -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <h1 class="auth-logo">TASKORA</h1>
+    <p class="auth-subtitle">Your personal productivity workspace.</p>
+
+    <div class="auth-tabs">
+      <button type="button" id="loginTab" class="auth-tab active">
+        Login
+      </button>
+      <button type="button" id="registerTab" class="auth-tab">
+        Register
+      </button>
+    </div>
+
+    <form id="loginForm">
+      <h2>Welcome Back</h2>
+      <p>Login to continue your workspace.</p>
+
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" required placeholder="Enter your email">
+
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" required placeholder="Enter your password">
+
+      <button type="submit" class="btn btn-primary">Login</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <h2>Create Account</h2>
+      <p>Start organizing your productivity.</p>
+
+      <label for="registerName">Full Name</label>
+      <input id="registerName" type="text" required maxlength="40" placeholder="Enter your name">
+
+      <label for="registerEmail">Email</label>
+      <input id="registerEmail" type="email" required placeholder="Enter your email">
+
+      <label for="registerPassword">Password</label>
+      <input id="registerPassword" type="password" required minlength="8" placeholder="Minimum 8 characters">
+
+      <button type="submit" class="btn btn-primary">Create Account</button>
+    </form>
+
+    <p id="authMessage" role="alert"></p>
+  </div>
+</div>
+<!-- END AUTHENTICATION -->
+
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <!-- =================================================================
+           LEFT SIDEBAR NAVIGATION
+           ================================================================= -->
+      <aside id="sidebar" class="sidebar" aria-label="Workspace navigation">
+        <div class="sidebar-top">
+          <div class="brand-header">
+            <a href="#home" class="brand-wordmark" data-nav="home">TASKORA</a>
+            <button
+              id="closeSidebarBtn"
+              class="sidebar-close-btn"
+              type="button"
+              aria-label="Close navigation menu"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Primary View Switcher -->
+          <nav class="nav-list" aria-label="Main sections">
+            <button type="button" class="nav-item active" data-view="home">
+              <span class="nav-item-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" />
+                </svg>
+                <span>Home</span>
+              </span>
+            </button>
+
+            <button type="button" class="nav-item" data-view="tasks">
+              <span class="nav-item-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+                <span>My Tasks</span>
+              </span>
+              <span id="navTasksCount" class="nav-count tabular-nums">0</span>
+            </button>
+
+            <button type="button" class="nav-item" data-view="kanban">
+              <span class="nav-item-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <rect x="3" y="4" width="5" height="16" rx="1.5" />
+                  <rect x="10" y="4" width="5" height="11" rx="1.5" />
+                  <rect x="17" y="4" width="4" height="14" rx="1.5" />
+                </svg>
+                <span>Kanban Board</span>
+              </span>
+            </button>
+
+            <button type="button" class="nav-item" data-view="calendar">
+              <span class="nav-item-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <rect x="3" y="4" width="18" height="17" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+                <span>Calendar</span>
+              </span>
+            </button>
+
+            <button type="button" class="nav-item" data-view="focus">
+              <span class="nav-item-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="13" r="8" />
+                  <path d="M12 9v4l2.5 2.5M9 2h6" />
+                </svg>
+                <span>Focus Space</span>
+              </span>
+            </button>
+
+            <button type="button" class="nav-item" data-view="insights">
+              <span class="nav-item-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M4 19V9M10 19V5M16 19v-7M22 19v-4" />
+                </svg>
+                <span>Insights</span>
+              </span>
+            </button>
+          </nav>
+
+          <!-- Custom Categories Quick Filter List -->
+          <div>
+            <div class="sidebar-section-label">Categories</div>
+            <div id="sidebarCategories" class="sidebar-categories"></div>
+          </div>
+        </div>
+
+        <!-- Sidebar Footer: Personalization Entry -->
+        
+<div class="sidebar-footer">
+  <button type="button" id="openPreferencesBtn" class="user-profile-btn">
+    <div id="userAvatarInitials" class="user-avatar">AK</div>
+    <div class="user-info">
+      <span id="sidebarUserName" class="user-name-display">Alex</span>
+      <span class="user-sub-display">Preferences &amp; themes</span>
+    </div>
+  </button>
+
+  <!-- Logout Button -->
+  <button type="button" id="logoutBtn" class="logout-btn">
+    <span>↪</span>
+    <span>Logout</span>
+  </button>
+</div>
+
+      </aside>
+
+      <!-- =================================================================
+           MAIN WORKSPACE VIEWPORT
+           ================================================================= -->
+      <div class="workspace-main">
+        <!-- Sticky Top Workspace Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              id="openSidebarBtn"
+              class="mobile-menu-btn"
+              type="button"
+              aria-label="Open navigation menu"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="breadcrumb-trail">
+              <span>Workspace</span> / <strong id="topbarSectionTitle">Home</strong>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button
+              id="themeToggleBtn"
+              class="icon-btn"
+              type="button"
+              aria-label="Toggle light or dark theme"
+              title="Switch theme"
+            >
+              <!-- Icon updated dynamically in script.js -->
+              <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+            <button id="globalNewTaskBtn" class="btn btn-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>New Task</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="workspace-content">
+          <!-- =============================================================
+               VIEW 1: HOME DASHBOARD
+               ============================================================= -->
+          <section id="view-home" class="view-panel active" aria-labelledby="homeGreeting">
+            <div class="page-header">
+              <div>
+                <p id="homeTodayDate" class="page-date-kicker"></p>
+                <h1 id="homeGreeting" class="page-title">Good morning, Alex</h1>
+                <p class="page-subtitle">Here is your daily rhythm and upcoming priorities.</p>
+              </div>
+              <button id="homeStartFocusBtn" class="btn btn-secondary" type="button">
+                Start Focus Session
+              </button>
+            </div>
+
+            <!-- Motivational Message Banner -->
+            <div class="motivation-banner">
+              <p id="homeMotivationText" class="motivation-quote"></p>
+              <button id="nextMotivationBtn" class="btn btn-ghost" type="button">
+                Refresh note
+              </button>
+            </div>
+
+            <!-- Daily Productivity Overview KPIs -->
+            <div class="kpi-grid">
+              <article class="kpi-card">
+                <p class="kpi-label">Completed Today</p>
+                <p id="kpiCompletedToday" class="kpi-value tabular-nums">0</p>
+                <p class="kpi-footnote">Tasks finished on this date</p>
+              </article>
+
+              <article class="kpi-card">
+                <p class="kpi-label">Remaining Tasks</p>
+                <p id="kpiRemainingTasks" class="kpi-value tabular-nums">0</p>
+                <p class="kpi-footnote">Active in To Do &amp; In Progress</p>
+              </article>
+
+              <article class="kpi-card">
+                <p class="kpi-label">Daily Completion</p>
+                <p id="kpiCompletionPct" class="kpi-value tabular-nums">0%</p>
+                <p class="kpi-footnote">Share of active plan completed</p>
+              </article>
+
+              <article class="kpi-card">
+                <p class="kpi-label">Focus Streak</p>
+                <p id="kpiStreakDays" class="kpi-value tabular-nums">0d</p>
+                <p class="kpi-footnote">Consecutive productive days</p>
+              </article>
+            </div>
+
+            <!-- Weekly Productivity Chart + Today's Agenda -->
+            <div class="dashboard-split">
+              <section class="surface-card">
+                <div class="card-header-row">
+                  <h2 class="card-title">Weekly Productivity</h2>
+                  <span id="weeklyChartTotal" class="card-meta-text tabular-nums">0 tasks this week</span>
+                </div>
+                <div id="homeWeeklyChart" class="weekly-chart-bars" aria-label="Weekly tasks completed chart"></div>
+              </section>
+
+              <section class="surface-card">
+                <div class="card-header-row">
+                  <h2 class="card-title">Priority Focus</h2>
+                  <button id="viewAllTasksLink" class="btn btn-ghost" type="button">View all</button>
+                </div>
+                <div id="homePriorityList" class="compact-task-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- =============================================================
+               VIEW 2: MY TASKS
+               ============================================================= -->
+          <section id="view-tasks" class="view-panel" aria-labelledby="tasksHeading">
+            <div class="page-header">
+              <div>
+                <h1 id="tasksHeading" class="page-title">My Tasks</h1>
+                <p class="page-subtitle">Organize work with deadlines, priorities, descriptions, and custom categories.</p>
+              </div>
+              <button id="manageCategoriesBtn" class="btn btn-secondary" type="button">
+                Manage Categories
+              </button>
+            </div>
+
+            <!-- Search & Filters Toolbar -->
+            <div class="toolbar-panel" role="search">
+              <div class="search-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input
+                  id="taskSearchInput"
+                  class="input-control"
+                  type="search"
+                  placeholder="Search tasks by title or description..."
+                  aria-label="Search tasks"
+                />
+              </div>
+
+              <select id="filterStatusSelect" class="filter-select" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="todo">To Do</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+
+              <select id="filterPrioritySelect" class="filter-select" aria-label="Filter by priority">
+                <option value="all">All Priorities</option>
+                <option value="high">High Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="low">Low Priority</option>
+              </select>
+
+              <select id="filterCategorySelect" class="filter-select" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+
+              <select id="sortTasksSelect" class="filter-select" aria-label="Sort tasks">
+                <option value="deadline">Sort: Deadline</option>
+                <option value="priority">Sort: Priority</option>
+                <option value="newest">Sort: Newest</option>
+              </select>
+
+              <button id="resetFiltersBtn" class="btn btn-ghost" type="button">Reset</button>
+            </div>
+
+            <!-- Rendered Task Cards Container -->
+            <div id="tasksListContainer" class="tasks-list"></div>
+          </section>
+
+          <!-- =============================================================
+               VIEW 3: SMART KANBAN BOARD
+               ============================================================= -->
+          <section id="view-kanban" class="view-panel" aria-labelledby="kanbanHeading">
+            <div class="page-header">
+              <div>
+                <h1 id="kanbanHeading" class="page-title">Smart Kanban Board</h1>
+                <p class="page-subtitle">Drag cards across columns or use quick-move buttons to update workflow progress.</p>
+              </div>
+            </div>
+
+            <div class="kanban-board">
+              <!-- Column: To Do -->
+              <div class="kanban-column" data-column-status="todo">
+                <div class="kanban-col-header">
+                  <div class="kanban-col-title-group">
+                    <h2 class="kanban-col-title">To Do</h2>
+                    <span id="kanbanCountTodo" class="kanban-col-count tabular-nums">0</span>
+                  </div>
+                  <button
+                    class="kanban-col-add"
+                    type="button"
+                    data-add-status="todo"
+                    aria-label="Add task to To Do"
+                    title="Add task to To Do"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="kanbanListTodo" class="kanban-cards"></div>
+              </div>
+
+              <!-- Column: In Progress -->
+              <div class="kanban-column" data-column-status="in-progress">
+                <div class="kanban-col-header">
+                  <div class="kanban-col-title-group">
+                    <h2 class="kanban-col-title">In Progress</h2>
+                    <span id="kanbanCountProgress" class="kanban-col-count tabular-nums">0</span>
+                  </div>
+                  <button
+                    class="kanban-col-add"
+                    type="button"
+                    data-add-status="in-progress"
+                    aria-label="Add task to In Progress"
+                    title="Add task to In Progress"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="kanbanListProgress" class="kanban-cards"></div>
+              </div>
+
+              <!-- Column: Completed -->
+              <div class="kanban-column" data-column-status="completed">
+                <div class="kanban-col-header">
+                  <div class="kanban-col-title-group">
+                    <h2 class="kanban-col-title">Completed</h2>
+                    <span id="kanbanCountCompleted" class="kanban-col-count tabular-nums">0</span>
+                  </div>
+                  <button
+                    class="kanban-col-add"
+                    type="button"
+                    data-add-status="completed"
+                    aria-label="Add task to Completed"
+                    title="Add task to Completed"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="kanbanListCompleted" class="kanban-cards"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================
+               VIEW 4: CALENDAR VIEW
+               ============================================================= -->
+          <section id="view-calendar" class="view-panel" aria-labelledby="calendarHeading">
+            <div class="page-header">
+              <div>
+                <h1 id="calendarHeading" class="page-title">Calendar</h1>
+                <p class="page-subtitle">Review deadlines across the month and inspect tasks scheduled for any day.</p>
+              </div>
+            </div>
+
+            <div class="calendar-layout">
+              <!-- Monthly Calendar Grid -->
+              <section class="surface-card">
+                <div class="calendar-nav">
+                  <h2 id="calendarMonthLabel" class="calendar-month-title">December 2026</h2>
+                  <div class="calendar-nav-btns">
+                    <button id="calPrevMonthBtn" class="btn btn-secondary" type="button" aria-label="Previous month">
+                      Prev
+                    </button>
+                    <button id="calTodayBtn" class="btn btn-ghost" type="button">Today</button>
+                    <button id="calNextMonthBtn" class="btn btn-secondary" type="button" aria-label="Next month">
+                      Next
+                    </button>
+                  </div>
+                </div>
+
+                <div class="calendar-weekdays" aria-hidden="true">
+                  <span>Sun</span>
+                  <span>Mon</span>
+                  <span>Tue</span>
+                  <span>Wed</span>
+                  <span>Thu</span>
+                  <span>Fri</span>
+                  <span>Sat</span>
+                </div>
+
+                <div id="calendarGrid" class="calendar-grid"></div>
+              </section>
+
+              <!-- Selected Date Task Panel -->
+              <aside class="surface-card">
+                <div class="card-header-row">
+                  <div>
+                    <h2 id="selectedDateTitle" class="card-title">Selected Date</h2>
+                    <p id="selectedDateCount" class="card-meta-text tabular-nums">0 tasks due</p>
+                  </div>
+                  <button id="addTaskForDateBtn" class="btn btn-primary" type="button">
+                    Add Task
+                  </button>
+                </div>
+                <div id="selectedDateTasks" class="compact-task-list"></div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- =============================================================
+               VIEW 5: FOCUS SPACE (POMODORO)
+               ============================================================= -->
+          <section id="view-focus" class="view-panel" aria-labelledby="focusHeading">
+            <div class="focus-container">
+              <div class="page-header" style="justify-content: center; text-align: center;">
+                <div>
+                  <h1 id="focusHeading" class="page-title">Focus Space</h1>
+                  <p class="page-subtitle">A calm, distraction-free Pomodoro studio for deep work intervals.</p>
+                </div>
+              </div>
+
+              <div class="surface-card focus-card">
+                <!-- Mode Switcher: 25m Focus vs 5m Break -->
+                <div class="focus-mode-tabs" role="tablist" aria-label="Timer mode">
+                  <button
+                    id="modeFocusBtn"
+                    class="focus-mode-btn active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                  >
+                    Focus · 25m
+                  </button>
+                  <button
+                    id="modeBreakBtn"
+                    class="focus-mode-btn"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                  >
+                    Short Break · 5m
+                  </button>
+                </div>
+
+                <!-- Circular Animated Progress Ring -->
+                <div class="timer-ring-wrap">
+                  <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
+                    <circle class="timer-track" cx="110" cy="110" r="98" />
+                    <circle
+                      id="timerProgressCircle"
+                      class="timer-progress"
+                      cx="110"
+                      cy="110"
+                      r="98"
+                    />
+                  </svg>
+                  <div class="timer-readout">
+                    <div id="timerDisplay" class="timer-digits tabular-nums">25:00</div>
+                    <div id="timerPhaseText" class="timer-phase-label">Ready for deep work</div>
+                  </div>
+                </div>
+
+                <!-- Optional Task Linker -->
+                <div class="focus-task-picker">
+                  <select id="focusTaskSelect" class="input-control" aria-label="Select task to focus on">
+                    <option value="">General focus session (no linked task)</option>
+                  </select>
+                </div>
+
+                <!-- Timer Action Controls -->
+                <div class="focus-controls">
+                  <button id="timerStartPauseBtn" class="btn btn-primary" type="button">
+                    Start Session
+                  </button>
+                  <button id="timerResetBtn" class="btn btn-secondary" type="button">
+                    Reset
+                  </button>
+                  <button id="timerCompleteNowBtn" class="btn btn-ghost" type="button">
+                    Log Session
+                  </button>
+                </div>
+              </div>
+
+              <!-- Session Counters -->
+              <div class="focus-stats-row">
+                <div class="surface-card">
+                  <p class="kpi-label">Sessions Today</p>
+                  <p id="focusSessionsToday" class="kpi-value tabular-nums">0</p>
+                </div>
+                <div class="surface-card">
+                  <p class="kpi-label">Total Focus Minutes</p>
+                  <p id="focusTotalMinutes" class="kpi-value tabular-nums">0m</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================
+               VIEW 6: PRODUCTIVITY INSIGHTS
+               ============================================================= -->
+          <section id="view-insights" class="view-panel" aria-labelledby="insightsHeading">
+            <div class="page-header">
+              <div>
+                <h1 id="insightsHeading" class="page-title">Productivity Insights</h1>
+                <p class="page-subtitle">Visual telemetry of your completion pace, streaks, and category balance.</p>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <article class="kpi-card">
+                <p class="kpi-label">Daily Completion Rate</p>
+                <p id="insDailyRate" class="kpi-value tabular-nums">0%</p>
+                <p id="insDailyFraction" class="kpi-footnote tabular-nums">0 of 0 tasks</p>
+              </article>
+
+              <article class="kpi-card">
+                <p class="kpi-label">Weekly Completed</p>
+                <p id="insWeeklyCount" class="kpi-value tabular-nums">0</p>
+                <p class="kpi-footnote">Finished over the last 7 days</p>
+              </article>
+
+              <article class="kpi-card">
+                <p class="kpi-label">Current Streak</p>
+                <p id="insStreak" class="kpi-value tabular-nums">0 days</p>
+                <p class="kpi-footnote">Consecutive active days</p>
+              </article>
+
+              <article class="kpi-card">
+                <p class="kpi-label">High-Priority Done</p>
+                <p id="insHighPriorityRate" class="kpi-value tabular-nums">0%</p>
+                <p class="kpi-footnote">Critical tasks resolved</p>
+              </article>
+            </div>
+
+            <div class="insights-grid">
+              <!-- Animated Completion Ring Card -->
+              <section class="surface-card ring-progress-card">
+                <div class="insight-ring-wrap">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="timer-track" cx="60" cy="60" r="50" />
+                    <circle
+                      id="insightCompletionRing"
+                      class="timer-progress"
+                      cx="60"
+                      cy="60"
+                      r="50"
+                    />
+                  </svg>
+                  <span id="insightRingPct" class="insight-ring-pct tabular-nums">0%</span>
+                </div>
+                <div>
+                  <h2 class="card-title">Overall Workspace Progress</h2>
+                  <p id="insightProgressSummary" class="page-subtitle" style="margin-top: 6px;">
+                    Track completed work across all categories and priorities.
+                  </p>
+                </div>
+              </section>
+
+              <!-- Weekly Bar Chart Card -->
+              <section class="surface-card">
+                <div class="card-header-row">
+                  <h2 class="card-title">7-Day Completion Velocity</h2>
+                  <span id="insVelocityMeta" class="card-meta-text tabular-nums">Mon – Sun</span>
+                </div>
+                <div id="insightsWeeklyChart" class="weekly-chart-bars"></div>
+              </section>
+
+              <!-- Category Breakdown Animated Bars -->
+              <section class="surface-card" style="grid-column: 1 / -1;">
+                <div class="card-header-row">
+                  <h2 class="card-title">Category Breakdown</h2>
+                  <span class="card-meta-text">Completion ratio per category</span>
+                </div>
+                <div id="insightsCategoryBars" class="category-bars-list"></div>
+              </section>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 1: CREATE / EDIT TASK
+         =================================================================== -->
+    <div id="taskModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="taskModalTitle" class="modal-title">New Task</h2>
+          <button id="closeTaskModalBtn" class="task-action-btn" type="button" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="taskForm" class="form-grid" novalidate>
+          <input type="hidden" id="taskEditId" />
+
+          <div class="form-group">
+            <label class="form-label" for="taskTitleInput">Task Title *</label>
+            <input
+              id="taskTitleInput"
+              class="input-control"
+              type="text"
+              placeholder="e.g., Finalize quarterly product roadmap"
+              maxlength="120"
+              required
+            />
+            <span id="taskTitleError" class="form-error" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="taskDescInput">Description</label>
+            <textarea
+              id="taskDescInput"
+              class="input-control"
+              rows="3"
+              placeholder="Add context, links, or next steps..."
+            ></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="taskDeadlineInput">Deadline *</label>
+              <input id="taskDeadlineInput" class="input-control" type="date" required />
+              <span id="taskDeadlineError" class="form-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="taskPriorityInput">Priority</label>
+              <select id="taskPriorityInput" class="input-control">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="taskCategoryInput">Category</label>
+              <select id="taskCategoryInput" class="input-control"></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="taskStatusInput">Status</label>
+              <select id="taskStatusInput" class="input-control">
+                <option value="todo">To Do</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button id="cancelTaskModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+            <button id="saveTaskBtn" class="btn btn-primary" type="submit">Save Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 2: DELETE CONFIRMATION
+         =================================================================== -->
+    <div id="deleteModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-header">
+          <h2 id="deleteModalTitle" class="modal-title">Delete Task</h2>
+          <button id="closeDeleteModalBtn" class="task-action-btn" type="button" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <p id="deleteConfirmText" class="page-subtitle">
+          Are you sure you want to delete this task? This action cannot be undone.
+        </p>
+        <div class="modal-footer">
+          <button id="cancelDeleteBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Delete Task</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 3: PERSONALIZATION & CATEGORIES
+         =================================================================== -->
+    <div id="prefsModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="prefsModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="prefsModalTitle" class="modal-title">Personalization</h2>
+          <button id="closePrefsModalBtn" class="task-action-btn" type="button" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="prefsForm" class="form-grid" novalidate>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="prefNameInput">Your Name</label>
+              <input id="prefNameInput" class="input-control" type="text" maxlength="40" placeholder="Alex" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prefThemeSelect">Theme</label>
+              <select id="prefThemeSelect" class="input-control">
+                <option value="light">Warm Cream (Light)</option>
+                <option value="dark">Espresso Charcoal (Dark)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prefQuoteInput">Custom Motivational Note (Optional)</label>
+            <input
+              id="prefQuoteInput"
+              class="input-control"
+              type="text"
+              maxlength="140"
+              placeholder="Leave blank to rotate curated editorial quotes"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Custom Categories</label>
+            <div class="add-cat-inline">
+              <input
+                id="newCategoryNameInput"
+                class="input-control"
+                type="text"
+                maxlength="24"
+                placeholder="New category name..."
+              />
+              <div id="categoryColorSwatches" class="color-swatches" role="radiogroup" aria-label="Category color"></div>
+              <button id="addCategoryBtn" class="btn btn-secondary" type="button">Add</button>
+            </div>
+            <span id="categoryError" class="form-error" role="alert"></span>
+            <div id="prefsCategoryList" class="cat-manager-list"></div>
+          </div>
+
+          <div class="modal-footer">
+            <button id="cancelPrefsBtn" class="btn btn-secondary" type="button">Close</button>
+            <button id="savePrefsBtn" class="btn btn-primary" type="submit">Save Preferences</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Non-blocking Toast Feedback Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Vanilla JavaScript Application -->
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

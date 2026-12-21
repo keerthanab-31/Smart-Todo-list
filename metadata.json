@@ -1,0 +1,6 @@
+{
+  "name": "TASKORA",
+  "description": "An editorial personal productivity workspace featuring task management, smart Kanban board, interactive calendar, Pomodoro focus space, and productivity insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
