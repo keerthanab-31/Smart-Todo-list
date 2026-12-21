@@ -1,0 +1,8 @@
+import { Router } from 'express';
+import { pool } from '../config/db.js';
+const router=Router();
+router.get('/',async(req,res,next)=>{try{const [rows]=await pool.query('SELECT id,name,color FROM categories WHERE user_id=? ORDER BY name',[req.user.id]);res.json({categories:rows});}catch(e){next(e);}});
+router.post('/',async(req,res,next)=>{try{const name=String(req.body.name||'').trim(),color=String(req.body.color||'#7563df'),id=String(req.body.id||`cat_${Date.now()}`);if(name.length<2)return res.status(400).json({message:'Category name must have at least 2 characters.'});await pool.query('INSERT INTO categories(id,user_id,name,color) VALUES(?,?,?,?)',[id,req.user.id,name,color]);res.status(201).json({category:{id,name,color}});}catch(e){next(e);}});
+router.put('/:id',async(req,res,next)=>{try{const name=String(req.body.name||'').trim(),color=String(req.body.color||'#7563df');const [r]=await pool.query('UPDATE categories SET name=?,color=? WHERE id=? AND user_id=?',[name,color,req.params.id,req.user.id]);if(!r.affectedRows)return res.status(404).json({message:'Category not found.'});res.json({category:{id:req.params.id,name,color}});}catch(e){next(e);}});
+router.delete('/:id',async(req,res,next)=>{try{const [tasks]=await pool.query('SELECT COUNT(*) AS total FROM tasks WHERE user_id=? AND category_id=?',[req.user.id,req.params.id]);if(tasks[0].total)return res.status(409).json({message:'Move or delete tasks in this category before deleting it.'});const [r]=await pool.query('DELETE FROM categories WHERE id=? AND user_id=?',[req.params.id,req.user.id]);if(!r.affectedRows)return res.status(404).json({message:'Category not found.'});res.json({message:'Category deleted.'});}catch(e){next(e);}});
+export default router;
